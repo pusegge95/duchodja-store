@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout titolo="Carrello — DuChodja">
+  <div class="container" style="min-height: 60vh;">
+    <h1 style="margin: 40px 0 20px; font-size: 2rem;">Il tuo carrello</h1>
+    <div id="carrello-vuoto" class="carrello-vuoto" style="display: none;">
+      <p style="font-size: 3rem; margin-bottom: 16px;">🛒</p>
+      <p style="font-size: 1.2rem; margin-bottom: 24px;">Il carrello è vuoto.</p>
+      <a href="/catalogo" class="btn btn-primary">Vai al catalogo</a>
+    </div>
+    <div id="carrello-contenuto" style="display: none;">
+      <table class="tabella-carrello">
+        <thead><tr><th>Prodotto</th><th>Prezzo</th><th>Quantità</th><th>Totale</th><th></th></tr></thead>
+        <tbody id="righe-carrello"></tbody>
+      </table>
+      <div class="totale-carrello" id="totale"></div>
+      <div style="text-align: right;">
+        <a href="/catalogo" class="btn" style="margin-right: 12px;">Continua acquisti</a>
+        <a href="/checkout" class="btn btn-primary">Procedi al pagamento →</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    import { leggiCarrello, rimuoviDalCarrello, aggiornaQuantita, totaleCarrello } from '../lib/carrello';
+    function render() {
+      const carrello = leggiCarrello();
+      const vuoto = document.getElementById('carrello-vuoto')!;
+      const contenuto = document.getElementById('carrello-contenuto')!;
+      const righe = document.getElementById('righe-carrello')!;
+      const totaleEl = document.getElementById('totale')!;
+      if (carrello.length === 0) {
+        vuoto.style.display = 'block'; contenuto.style.display = 'none'; return;
+      }
+      vuoto.style.display = 'none'; contenuto.style.display = 'block';
+      righe.innerHTML = carrello.map(item => `
+        <tr>
+          <td><strong>${item.nome}</strong></td>
+          <td>€${item.prezzo.toFixed(2)}</td>
+          <td><input type="number" min="1" value="${item.quantita}" data-slug="${item.slug}"
+              style="width: 70px; padding: 6px; border: 1px solid #e0e0e0; border-radius: 4px;" /></td>
+          <td><strong>€${(item.prezzo * item.quantita).toFixed(2)}</strong></td>
+          <td><button data-rimuovi="${item.slug}" style="background: none; border: none; color: #c1121f; cursor: pointer; font-size: 1.2rem;">✕</button></td>
+        </tr>
+      `).join('');
+      totaleEl.textContent = `Totale: €${totaleCarrello().toFixed(2)}`;
+      righe.querySelectorAll('input[type="number"]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const target = e.target as HTMLInputElement;
+          const q = parseInt(target.value);
+          if (q > 0) { aggiornaQuantita(target.dataset.slug!, q); render(); }
+        });
+      });
+      righe.querySelectorAll('button[data-rimuovi]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rimuoviDalCarrello((btn as HTMLButtonElement).dataset.rimuovi!); render();
+        });
+      });
+    }
+    render();
+  </script>
+</BaseLayout>
