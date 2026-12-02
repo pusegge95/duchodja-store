@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+interface Props { titolo?: string; descrizione?: string; }
+const { titolo = 'DuChodja — Prodotti Italiani', descrizione = 'Prodotti italiani autentici, spediti in tutta Europa.' } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{titolo}</title>
+    <meta name="description" content={descrizione} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a href="/" class="logo">🇮🇹 DuChodja</a>
+        <nav>
+          <a href="/">Home</a>
+          <a href="/catalogo">Catalogo</a>
+          <a href="/contatti">Contatti</a>
+        </nav>
+        <a href="/carrello" class="carrello-btn">🛒 Carrello <span id="contatore-carrello">(0)</span></a>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>© 2025 DuChodja — Prodotti italiani autentici in tutta Europa</p>
+      <p style="margin-top: 8px; font-size: 0.9rem; opacity: 0.8;">
+        <a href="/contatti">Contatti</a> · <a href="/privacy">Privacy</a> · <a href="/termini">Termini</a>
+      </p>
+    </footer>
+    <script is:inline>
+      function aggiornaContatore() {
+        const carrello = JSON.parse(localStorage.getItem('carrello') || '[]');
+        const totale = carrello.reduce((sum, item) => sum + item.quantita, 0);
+        const el = document.getElementById('contatore-carrello');
+        if (el) el.textContent = `(${totale})`;
+      }
+      aggiornaContatore();
+      window.addEventListener('storage', aggiornaContatore);
+      window.addEventListener('carrello-aggiornato', aggiornaContatore);
+    </script>
+  </body>
+</html>
