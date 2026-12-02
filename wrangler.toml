@@ -1,1 +1,16 @@
+name = "duchodja-store"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "duchodja-db"
+database_id = "3b114bcd-0725-4cb3-a091-fb4a33ca5e46"
+
+[[kv_namespaces]]
+binding = "CARRELLO"
+id = "2d9c531ab09f416cb8b05cec462b2104"
+
+[vars]
+STRIPE_MODE = "test"
