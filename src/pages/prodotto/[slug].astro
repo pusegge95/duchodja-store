@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProdotto } from '../../lib/db';
+const { slug } = Astro.params;
+const prodotto = await getProdotto(slug!);
+if (!prodotto) { return Astro.redirect('/catalogo'); }
+---
+<BaseLayout titolo={`${prodotto.nome} — DuChodja`} descrizione={prodotto.descrizione}>
+  <div class="container">
+    <div class="dettaglio-prodotto">
+      <img src={prodotto.immagine || '/img/placeholder.jpg'} alt={prodotto.nome} />
+      <div class="info-prodotto">
+        <span class="card-categoria">{prodotto.categoria}</span>
+        <h1>{prodotto.nome}</h1>
+        <div class="prezzo">€{prodotto.prezzo.toFixed(2)}</div>
+        <p class="descrizione">{prodotto.descrizione}</p>
+        {prodotto.giacenza === 0 ? (
+          <div class="alert alert-warning">Prodotto esaurito. Torna presto!</div>
+        ) : (
+          <>
+            <div class="alert alert-info">{prodotto.giacenza} pezzi disponibili — spedizione in tutta UE</div>
+            <div class="quantita-selector">
+              <button id="btn-meno" type="button">−</button>
+              <span id="quantita">1</span>
+              <button id="btn-piu" type="button">+</button>
+            </div>
+            <button id="btn-aggiungi" class="btn btn-primary" style="width: 100%; padding: 16px;"
+              data-slug={prodotto.slug} data-nome={prodotto.nome} data-prezzo={prodotto.prezzo}
+              data-immagine={prodotto.immagine || '/img/placeholder.jpg'} data-giacenza={prodotto.giacenza}>
+              Aggiungi al carrello
+            </button>
+          </>
+        )}
+        <div id="messaggio" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    import { aggiungiAlCarrello } from '../../lib/carrello';
+    const btnMeno = document.getElementById('btn-meno')!;
+    const btnPiu = document.getElementById('btn-piu')!;
+    const spanQ = document.getElementById('quantita')!;
+    const btnAgg = document.getElementById('btn-aggiungi')!;
+    const msg = document.getElementById('messaggio')!;
+    let q = 1;
+    const giacenza = parseInt(btnAgg.dataset.giacenza || '0');
+    btnMeno.addEventListener('click', () => { if (q > 1) { q--; spanQ.textContent = String(q); } });
+    btnPiu.addEventListener('click', () => { if (q < giacenza) { q++; spanQ.textContent = String(q); } });
+    btnAgg.addEventListener('click', () => {
+      aggiungiAlCarrello({
+        slug: btnAgg.dataset.slug!, nome: btnAgg.dataset.nome!,
+        prezzo: parseFloat(btnAgg.dataset.prezzo!), immagine: btnAgg.dataset.immagine!
+      }, q);
+      msg.innerHTML = '<div class="alert alert-info">✓ Aggiunto al carrello!</div>';
+      setTimeout(() => { msg.innerHTML = ''; }, 3000);
+    });
+  </script>
+</BaseLayout>
